@@ -14,6 +14,7 @@ We will separate our program into different packages to keep the code organised,
 - analysis: Contains Q1 to Q4 and reusable generic helpers
 - report: Formats the analytical results
 - Main.scala: Connects all components without containing analytical logic
+
 We will maintain one-way dependencies between packages and analysis package will not depend on io or report.
 Additionally, customer ID, restaurant name, cuisine type and day category will be represented as Strings, while order cost and delivery time will be Doubles.
 
@@ -32,5 +33,4 @@ We will use immutable collections such as List, Map and Set, together with colle
 
 ### 5. Distinction Challenge and Testing
 For D3, we will compare the normal List-based approach with an Iterator-based approach. We will use foldLeft with an immutable accumulator to calculate Q1 and Q2 together in a single pass without storing all rows. After that, we will compare result correctness, execution time and performance under a small JVM heap, while addressing memory usage during duplicate detection.
-
 Lastly, we will develop at least eight main unit tests and three D3-specific tests with manually calculated expected results. 
