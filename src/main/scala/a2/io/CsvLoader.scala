@@ -19,34 +19,59 @@ object CsvLoader:
       source => source.mkString
     }
 
-  /** Splits one CSV record while handling quoted fields. */
-  def splitCsvRecord (record: String): Option[List[String]] =
+  /** Splits one CSV record while validating quoted fields. */
+  def splitCsvRecord(record: String): Option[List[String]] =
     val chars = record.iterator.buffered
     var fields = List.empty[String]
     var current = ""
     var inQuotes = false
+    var closedQuote = false
+    var valid = true
 
-    while chars.hasNext do
+    while chars.hasNext && valid do
       val ch = chars.next()
 
-      if ch == '"' then
-        if inQuotes && chars.hasNext && chars.head == '"' then
-          current = current + chars.next()
+      if inQuotes then
+        if ch == '"' then
+          if chars.hasNext && chars.head == '"' then
+            current = current + chars.next()
+          else
+            inQuotes = false
+            closedQuote = true
         else
-          inQuotes = !inQuotes
-      else if ch == ',' && !inQuotes then
+          current = current + ch
+
+      else if ch == ',' then
         fields = current :: fields
         current = ""
+        closedQuote = false
+
+      else if closedQuote then
+        valid = false
+
+      else if ch == '"' then
+        if current.isEmpty then
+          inQuotes = true
+        else
+          valid = false
+
+      else if ch == '\n' || ch == '\r' then
+        valid = false
+
       else
         current = current + ch
 
-    if inQuotes then None
+    if inQuotes || !valid then None
     else Some((current :: fields).reverse)
 
+
   /** Reads one complete CSV record from a character iterator. */
-  private def readNextRecord (chars: scala.collection.BufferedIterator[Char]): String =
+  private def readNextRecord(
+                              chars: scala.collection.BufferedIterator[Char]
+                            ): String =
     var record = List.empty[Char]
     var inQuotes = false
+    var atFieldStart = true
     var finished = false
 
     while chars.hasNext && !finished do
@@ -57,13 +82,26 @@ object CsvLoader:
           val _ = chars.next()
 
         finished = true
+
       else
         record = ch :: record
 
-        if ch == '"' then
-          inQuotes = !inQuotes
+        if inQuotes then
+          if ch == '"' then
+            if chars.hasNext && chars.head == '"' then
+              record = chars.next() :: record
+            else
+              inQuotes = false
+
+        else if ch == '"' && atFieldStart then
+          inQuotes = true
+          atFieldStart = false
+
+        else
+          atFieldStart = ch == ','
 
     record.reverse.mkString
+
 
   /** Separates CSV text into complete records. */
   def splitCsvRecords (text: String): List[String] =
