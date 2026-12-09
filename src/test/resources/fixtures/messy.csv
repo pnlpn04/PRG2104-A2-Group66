@@ -1,0 +1,14 @@
+order_id,customer_id,restaurant_name,cuisine_type,cost_of_the_order,day_of_the_week,rating,food_preparation_time,delivery_time
+1,101,Hangawi,Korean,20.00,Weekday,5,15,20
+2,102,Shake Shack,American,30.00,Weekend,4,20,25
+3,103,"Pizza, Pasta and More",Italian,40.00,Weekend,5,15,30
+
+4,104,Hangawi,Korean,ABC,Weekday,5,15,20
+5,105,,American,25.00,Weekend,4,20,25
+1,101,Hangawi,Korean,20.00,Weekday,5,15,20
+6,106,Shake Shack,American,35.00,Weekend,5,20
+7,107,Hangawi,Korean,NaN,Weekday,5,15,20
+8,108,Shake Shack,American,15.00,Weekend,Not given,20,25
+9,109,"Pizza ""Deluxe""",Italian,22.00,Weekday,5,15,20
+10,110,"Pizza
+House",Italian,18.00,Weekend,5,15,20
