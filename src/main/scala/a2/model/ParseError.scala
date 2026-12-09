@@ -1,0 +1,16 @@
+package a2.model
+
+/** Represents an error encountered during CSV processing. */
+sealed trait ParseError
+
+/** Indicates an incorrect number of CSV fields. */
+case class WrongColumnCount(expected: Int, actual: Int) extends ParseError
+
+/** Indicates an empty required field. */
+case class MissingField(column: String) extends ParseError
+
+/** Indicates an invalid numerical value. */
+case class InvalidNumber(column: String, value: String) extends ParseError
+
+/** Indicates an exact duplicate CSV record. */
+case class DuplicateRecord(record: String) extends ParseError
