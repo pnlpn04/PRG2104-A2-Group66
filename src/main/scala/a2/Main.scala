@@ -1,13 +1,18 @@
 package a2
+import a2.io.CsvLoader
+import a2.report.DataQualityReport
 
-/** Entry point: `sbt "run <file>"`; with no argument reads data/dataset.csv.
-  * Print ONLY the five sections to standard output (see brief, Section 1.4). */
-@main def analyse(args: String*): Unit =
-  val path = args.headOption.getOrElse("data/dataset.csv")
-  Console.err.println(s"Reading $path")
-  // TODO: load with io, report data quality, run the Analysis instances from analysis, format with report
-  println("== DATA QUALITY ==")
-  println("== Q1 ==")
-  println("== Q2 ==")
-  println("== Q3 ==")
-  println("== Q4 ==")
+/** Entry point of the restaurant data analytics application. */
+object Main:
+  private val DefaultPath = "data/dataset.csv"
+
+  /** Loads the dataset and displays its data-quality results. */
+  def main(args: Array[String]): Unit =
+    val path = args.headOption.getOrElse(DefaultPath)
+
+    CsvLoader.loadOrders(path) match
+      case Right(result) =>
+        println(DataQualityReport.format(result))
+
+      case Left(error) =>
+        Console.err.println(s"Unable to load dataset: $error")
