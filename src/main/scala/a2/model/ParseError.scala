@@ -14,3 +14,9 @@ case class InvalidNumber(column: String, value: String) extends ParseError
 
 /** Indicates an exact duplicate CSV record. */
 case class DuplicateRecord(record: String) extends ParseError
+
+/** Indicates a malformed CSV record. */
+case class MalformedCsvRecord(record: String) extends ParseError
+
+/** Indicates that a CSV file could not be read. */
+case class FileReadError(path: String, reason: String) extends ParseError
