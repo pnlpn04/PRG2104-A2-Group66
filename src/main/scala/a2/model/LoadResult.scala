@@ -1,6 +1,6 @@
 package a2.model
 
-/** Represents the result of loading and validating a CSV dataset. */
+/** Stores the valid orders and errors found in the CSV file. */
 case class LoadResult (orders: List[Order], errors: List[ParseError]):
 
   /** Returns the number of accepted records. */

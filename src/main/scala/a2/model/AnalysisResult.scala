@@ -1,4 +1,4 @@
 package a2.model
 
-/** Represents the rows produced by an analytical question. */
+/** Stores all the result rows of an analysis. */
 case class AnalysisResult(rows: List[List[ResultCell]])

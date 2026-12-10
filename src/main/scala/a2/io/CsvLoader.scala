@@ -1,25 +1,24 @@
 package a2.io
-// import all accessible members from model package
 import a2.model.*
 import scala.io.Source
 import scala.util.Using
 import scala.util.Try
 
-/** Provides methods for loading and validating CSV records. */
+/** Reads and checks the data from a CSV file. */
 object CsvLoader:
-  /** Converts a field into a valid finite Double. */
+  /** Checks if a value is a valid finite number. */
   def parseNumber (column: String, value: String): Either[ParseError, Double] =
     value.trim.toDoubleOption match
       case Some(number) if number.isFinite => Right(number)
       case _ => Left(InvalidNumber(column, value))
 
-  /** Reads the contents of a CSV file safely. */
+  /** Reads the contents of a CSV file. */
   def readText (path: String): Try[String] =
     Using(Source.fromFile(path, "UTF-8")) {
       source => source.mkString
     }
 
-  /** Splits one CSV record while validating quoted fields. */
+  /** Splits a CSV record into fields and checks its quotes */
   def splitCsvRecord(record: String): Option[List[String]] =
     val chars = record.iterator.buffered
     var fields = List.empty[String]
@@ -66,9 +65,7 @@ object CsvLoader:
 
 
   /** Reads one complete CSV record from a character iterator. */
-  private def readNextRecord(
-                              chars: scala.collection.BufferedIterator[Char]
-                            ): String =
+  private def readNextRecord(chars: scala.collection.BufferedIterator[Char]): String =
     var record = List.empty[Char]
     var inQuotes = false
     var atFieldStart = true
@@ -115,7 +112,7 @@ object CsvLoader:
 
   private val RequiredColumns = List("customer_id", "restaurant_name", "cuisine_type", "cost_of_the_order", "day_of_the_week", "delivery_time")
 
-  /** Maps CSV column names to their positions. */
+  /** Finds the position of each column and checks the required columns. */
   def buildColumnMap (header: List[String]): Either[ParseError, Map[String, Int]] =
     val columnMap = header.zipWithIndex.toMap
 
@@ -123,7 +120,7 @@ object CsvLoader:
       case Some(column) => Left(MissingField(column))
       case None => Right(columnMap)
 
-  /** Retrieves a required field and checks that it is not empty. */
+  /** Get a required field and checks that it is not empty. */
   def getRequiredField (fields: List[String], columnMap: Map[String, Int], column: String): Either[ParseError, String] =
     columnMap.get(column).flatMap(index => fields.lift(index)) match
       case Some(value) if value.trim.nonEmpty => Right(value.trim)

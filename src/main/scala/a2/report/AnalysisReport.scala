@@ -5,7 +5,7 @@ import a2.model.ResultCell
 /** Formats analytical results in the required output format. */
 object AnalysisReport:
 
-  /** Converts a typed result cell into formatted text. */
+  /** Formats a value based on its type. */
   private def formatCell(cell: ResultCell): String =
     cell match
       case ResultCell.Text(value) =>
@@ -17,7 +17,7 @@ object AnalysisReport:
       case ResultCell.Decimal(value) =>
         f"$value%.2f"
 
-  /** Formats an analysis header and its result rows. */
+  /** Adds the question header and formats each result row. */
   def format(name: String, result: AnalysisResult): String =
     val header = s"== $name =="
 

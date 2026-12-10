@@ -1,7 +1,7 @@
 package a2.analysis
 import a2.model.Order
 
-/** Defines the common behaviour of all restaurant data analyses. */
+/** Common trait for all restaurant data analyses. */
 trait Analysis[R]:
 
   /** Returns the name of the analysis. */

@@ -1,13 +1,13 @@
 package a2.model
 
-/** Represents a typed value in an analytical result. */
+/** Different types of values used in the analysis results. */
 enum ResultCell:
 
-  /** Represents a textual value. */
+  /** Stores text values. */
   case Text(value: String)
 
-  /** Represents a whole number. */
+  /** Stores whole numbers. */
   case WholeNumber(value: Int)
 
-  /** Represents a decimal number. */
+  /** Stores decimal numbers. */
   case Decimal(value: Double)
