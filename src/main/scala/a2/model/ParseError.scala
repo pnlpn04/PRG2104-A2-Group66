@@ -1,22 +1,22 @@
 package a2.model
 
-/** Represents an error encountered during CSV processing. */
+/** Types of errors found when reading CSV data. */
 sealed trait ParseError
 
-/** Indicates an incorrect number of CSV fields. */
+/** Wrong number of columns. */
 case class WrongColumnCount(expected: Int, actual: Int) extends ParseError
 
-/** Indicates an empty required field. */
+/** Missing or empty required field. */
 case class MissingField(column: String) extends ParseError
 
-/** Indicates an invalid numerical value. */
+/** Invalid or non-finite number. */
 case class InvalidNumber(column: String, value: String) extends ParseError
 
-/** Indicates an exact duplicate CSV record. */
+/** Record that has already been accepted. */
 case class DuplicateRecord(record: String) extends ParseError
 
-/** Indicates a malformed CSV record. */
+/** Invalid CSV record format. */
 case class MalformedCsvRecord(record: String) extends ParseError
 
-/** Indicates that a CSV file could not be read. */
+/** Unable to read the CSV file. */
 case class FileReadError(path: String, reason: String) extends ParseError

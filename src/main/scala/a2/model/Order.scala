@@ -1,5 +1,4 @@
-
 package a2.model
 
-/** Represents a valid food order from the restaurant dataset */
+/** Stores the details of one valid order. */
 case class Order (customerId: String, restaurantName: String, cuisineType: String, costOfTheOrder: Double, dayOfTheWeek: String, deliveryTime: Double)
