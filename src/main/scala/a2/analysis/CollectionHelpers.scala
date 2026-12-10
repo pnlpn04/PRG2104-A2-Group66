@@ -16,3 +16,10 @@ object CollectionHelpers:
 
     if count == 0 then None
     else Some(total / count)
+
+  /** Creates a key that sorts high to low, then A-Z */
+  def rankingKey(value: Double, name: String): (BigDecimal, String) =
+    val rounded = BigDecimal.decimal(value)
+      .setScale(2, BigDecimal.RoundingMode.HALF_UP)
+
+    (-rounded, name)
