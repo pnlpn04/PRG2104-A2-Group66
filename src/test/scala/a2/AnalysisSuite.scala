@@ -16,7 +16,7 @@ class AnalysisSuite extends munit.FunSuite:
 
     val result = new Q1().run(orders)
 
-    /** Restaurant A = 20 + 10, Restaurant B = 15 */
+    /** Restaurant A = 20 + 10 = 30, Restaurant B = 15 */
     /** Result sorted in descending order */
     val expected = AnalysisResult(List(
       List(ResultCell.Text("Restaurant A"), ResultCell.Decimal(30.0)),
@@ -35,7 +35,8 @@ class AnalysisSuite extends munit.FunSuite:
 
     val result = new Q1().run(orders)
 
-    /** Both restaurants total cost 20 but A come first because of alphabetical order */
+    /** Restaurant A = 20, Restaurant B = 20 */
+    /** Both totals are equal so Restaurant A comes first alphabetically */
     val expected = AnalysisResult(List(
       List(ResultCell.Text("Restaurant A"), ResultCell.Decimal(20.0)),
       List(ResultCell.Text("Restaurant B"), ResultCell.Decimal(20.0))
@@ -53,7 +54,9 @@ class AnalysisSuite extends munit.FunSuite:
 
     val result = new Q2().run(orders)
 
-    /** Chinese avg 15, Italian avg 15 */
+    /** Chinese = (20 + 10) / 2 = 15 */
+    /** Italian = 15 / 1 = 15 */
+    /** Sort cuisines alphabetically */
     val expected = AnalysisResult(List(
       List(ResultCell.Text("Chinese"), ResultCell.Decimal(15.0)),
       List(ResultCell.Text("Italian"), ResultCell.Decimal(15.0))
@@ -73,7 +76,13 @@ class AnalysisSuite extends munit.FunSuite:
 
     val result = new Q3().run(orders)
 
-    /** Overall average delivery time = 30, only restaurant A has an avg delivery time below 30 */
+    /** There are 5 restaurants, so top 30% = ceil(5 * 0.30) = 2
+     Average costs: A = 50, B = 40, C = 30, D = 20, E = 10
+     Top 2 restaurants by average cost: A and B
+     Overall average delivery time = (10 + 40 + 20 + 30 + 50) / 5 = 30
+     Restaurant A: 10 < 30, so keep A
+     Restaurant B: 40 > 30, so exclude B
+     Expected result: Restaurant A (50, 10) */
     val expected = AnalysisResult(List(
       List(
         ResultCell.Text("Restaurant A"),
@@ -94,7 +103,10 @@ class AnalysisSuite extends munit.FunSuite:
 
     val result = new Q4().run(orders)
 
-    /** C1 orders on both weekday and weekend */
+    /** Total distinct customers = 2
+     C1 ordered on Weekday and Weekend so C1 is a repeat customer
+     C2 ordered only on Weekday so C2 is not a repeat customer
+     Repeat rate = (1 / 2) * 100 = 50% */
     val expected = AnalysisResult(List(
       List(ResultCell.Text("repeat_rate"), ResultCell.Decimal(50.0))
     ))
@@ -111,7 +123,11 @@ class AnalysisSuite extends munit.FunSuite:
 
     val result = new Q4().run(orders)
 
-    /** Both customers only order within one day */
+    /** Total distinct customers = 2.
+     C1 placed 2 orders but both are on Weekday.
+     C2 placed 1 order on Weekday.
+     Repeat customers = 0.
+     Repeat rate = (0 / 2) * 100 = 0% */
     val expected = AnalysisResult(List(
       List(ResultCell.Text("repeat_rate"), ResultCell.Decimal(0.0))
     ))
