@@ -65,7 +65,7 @@ object CsvLoader:
 
 
   /** Reads one complete CSV record from a character iterator. */
-  private def readNextRecord(chars: scala.collection.BufferedIterator[Char]): String =
+  def readNextRecord(chars: scala.collection.BufferedIterator[Char]): String =
     var record = List.empty[Char]
     var inQuotes = false
     var atFieldStart = true
