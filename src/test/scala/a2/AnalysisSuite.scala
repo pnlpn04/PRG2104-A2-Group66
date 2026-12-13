@@ -191,5 +191,39 @@ class AnalysisSuite extends munit.FunSuite:
   }
 
 
+  test("CSV loader handles messy records correctly") {
+    val result = CsvLoader.loadOrders(
+      "src/test/resources/fixtures/messy.csv"
+    )
+
+    result match
+      case Right(data) =>
+        /** 11 records: 6 valid and 5 invalid. */
+        assertEquals(data.read, 11)
+        assertEquals(data.accepted, 6)
+        assertEquals(data.rejected, 5)
+
+      case Left(error) =>
+        fail(s"Failed to load CSV: $error")
+  }
+
+  test("CSV loader rejects malformed quotation records") {
+    val result = CsvLoader.loadOrders(
+      "src/test/resources/fixtures/malformed_quotes.csv"
+    )
+
+    result match
+      case Right(data) =>
+        /** 8 records: 4 valid and 4 invalid. */
+        assertEquals(data.read, 8)
+        assertEquals(data.accepted, 4)
+        assertEquals(data.rejected, 4)
+
+      case Left(error) =>
+        fail(s"Failed to load CSV: $error")
+  }
+
+
+
 
 
