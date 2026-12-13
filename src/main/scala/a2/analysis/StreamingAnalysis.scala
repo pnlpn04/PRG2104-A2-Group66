@@ -10,6 +10,7 @@ object StreamingAnalysis:
                   cuisineTotals: Map[String, (Double, Int)]
                   )
 
+  /** Create the initial state with empty restaurant and cuisine totals */
   val initial: State = State(
     Map.empty[String, Double],
     Map.empty[String, (Double, Int)]
@@ -45,7 +46,7 @@ object StreamingAnalysis:
       .sortBy { case (restaurant, total) =>
         CollectionHelpers.rankingKey(total, restaurant)
       }
-      .take(4)
+      .take(AnalysisParameters.TopRestaurantCount)
 
     val results = topFour.zipWithIndex.map {
       case ((restaurant, total), index) =>

@@ -17,7 +17,10 @@ class Q1 extends Analysis[AnalysisResult]:
     )(_ + _).toList
 
     /** Select the top 4 restaurants based on the total order cost */
-    val topFour = CollectionHelpers.topN(totals, 4) {
+    val topFour = CollectionHelpers.topN(
+      totals,
+      AnalysisParameters.TopRestaurantCount
+    ) {
       case (restaurant, total) =>
         CollectionHelpers.rankingKey(total, restaurant)
     }

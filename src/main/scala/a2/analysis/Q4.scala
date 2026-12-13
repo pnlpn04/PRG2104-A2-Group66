@@ -4,7 +4,9 @@ import a2.model.{Order, AnalysisResult, ResultCell}
 
 /** Calculate the percentage of repeat customers across day categories */
 class Q4 extends Analysis[AnalysisResult]:
+  private val PercentageMultiplier = 100.0
 
+  /** Return the analysis name */
   override def name: String = "Q4"
 
   /** Calculate the percentage of customers ordering in multiple periods */
@@ -27,7 +29,7 @@ class Q4 extends Analysis[AnalysisResult]:
       if totalCustomer == 0 then
         0.0
       else
-        repeatCustomer.toDouble / totalCustomer * 100.0
+        repeatCustomer.toDouble / totalCustomer * PercentageMultiplier
 
     val result = List(
       List(

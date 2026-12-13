@@ -2,6 +2,7 @@ package a2.analysis
 
 /** Common methods shared by different analyses. */
 object CollectionHelpers:
+  private val DecimalPlaces = 2
 
   /** Sorts the collection and returns the first n items. */
   def topN[A, K: Ordering](xs: Seq[A], n: Int)(key: A => K): Seq[A] =
@@ -20,6 +21,6 @@ object CollectionHelpers:
   /** Creates a key to rank by rounded value, then by name. */
   def rankingKey(value: Double, name: String): (BigDecimal, String) =
     val rounded = BigDecimal.decimal(value)
-      .setScale(2, BigDecimal.RoundingMode.HALF_UP)
+      .setScale(DecimalPlaces, BigDecimal.RoundingMode.HALF_UP)
 
     (-rounded, name)

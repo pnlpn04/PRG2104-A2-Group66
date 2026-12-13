@@ -5,6 +5,7 @@ import a2.model.{Order, AnalysisResult, ResultCell}
 /** Find the top 30% of restaurants with below average delivery time */
 class Q3 extends Analysis[AnalysisResult]:
 
+  /** Return the analysis name */
   override def name: String = "Q3"
 
   /** Rank the restaurants by mean cost and filter them by delivery time */
@@ -36,7 +37,9 @@ class Q3 extends Analysis[AnalysisResult]:
     val threshold = CollectionHelpers.mean(averages)(_._3)
 
     /** Calculate the number of restaurants in top 30% and round up */
-    val topCount = math.ceil(averages.size * 0.3).toInt
+    val topCount = math.ceil(
+      averages.size * AnalysisParameters.TopRestaurantFraction
+    ).toInt
 
     /** Select the top 30% based on mean order cost */
     val topRestaurant = CollectionHelpers.topN(averages, topCount) {

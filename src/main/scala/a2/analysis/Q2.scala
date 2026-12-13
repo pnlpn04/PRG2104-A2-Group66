@@ -5,6 +5,7 @@ import a2.model.{Order, AnalysisResult, ResultCell}
 /** Calculate the mean order cost for each cuisine */
 class Q2 extends Analysis[AnalysisResult]:
 
+  /** Return the analysis name */
   override def name: String = "Q2"
 
   /** Calculates mean costs and sort the cuisines alphabetically */
