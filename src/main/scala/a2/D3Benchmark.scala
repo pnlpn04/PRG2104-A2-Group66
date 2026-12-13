@@ -47,9 +47,7 @@ object D3Benchmark:
     }
 
   /** Runs both versions and compares their results. */
-  def main(args: Array[String]): Unit =
-    val path = args.headOption.getOrElse(DefaultPath)
-
+  private def compare(path: String): Unit =
     val result = for
       normal <- runNormal(path)
       streaming <- runStreaming(path)
@@ -79,3 +77,34 @@ object D3Benchmark:
 
       case Left(error) =>
         Console.err.println(s"Benchmark failed: $error")
+
+  /** Selects which benchmark version to run. */
+  def main(args: Array[String]): Unit =
+    val path = args.headOption.getOrElse(DefaultPath)
+    val mode = args.lift(1).getOrElse("compare")
+
+    mode match
+      case "compare" =>
+        compare(path)
+
+      case "normal" | "streaming" =>
+        val result =
+          if mode == "normal" then runNormal(path)
+          else runStreaming(path)
+
+        result match
+          case Right(answer) =>
+            val heapMb =
+              Runtime.getRuntime.maxMemory() / (1024.0 * 1024.0)
+
+            println(s"Mode: $mode")
+            println(f"Maximum heap: $heapMb%.2f MiB")
+            println(AnalysisReport.format("Q1", answer.q1))
+            println(AnalysisReport.format("Q2", answer.q2))
+            println(f"Runtime: ${answer.durationMs}%.3f ms")
+
+          case Left(error) =>
+            Console.err.println(s"Benchmark failed: $error")
+
+      case _ =>
+        Console.err.println("Use compare, normal or streaming.")
