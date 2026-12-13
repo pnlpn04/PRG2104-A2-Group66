@@ -1,0 +1,4 @@
+order_id,customer_id,restaurant_name,cuisine_type,cost_of_the_order,day_of_the_week,rating,food_preparation_time,delivery_time
+1,C1,"Restaurant A, Cafe",Chinese,20.00,Weekday,5,15,30
+2,C1,Restaurant B,Italian,15.00,Weekend,5,15,25
+3,C2,"Restaurant A, Cafe",Chinese,10.00,Weekday,5,15,20

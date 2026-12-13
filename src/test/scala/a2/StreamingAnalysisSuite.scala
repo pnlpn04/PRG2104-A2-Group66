@@ -1,8 +1,8 @@
 package a2
 
-import a2.analysis.StreamingAnalysis
+import a2.analysis.{Q1, Q2, StreamingAnalysis}
 import a2.model.{Order, AnalysisResult, ResultCell}
-import a2.io.StreamingLoader
+import a2.io.{CsvLoader, StreamingLoader}
 import java.nio.file.Files
 import java.nio.charset.StandardCharsets
 
@@ -59,7 +59,7 @@ class StreamingAnalysisSuite extends munit.FunSuite:
     ))
 
     assertEquals(StreamingAnalysis.q2(result), expected)
-    }
+  }
 
   /** Check streaming CSV processing */
   test("Streaming loader processes CSV orders correctly") {
@@ -119,6 +119,35 @@ class StreamingAnalysisSuite extends munit.FunSuite:
     }
 
   }
+
+  test("Streaming and normal versions produce the same results") {
+    val path = "src/test/resources/fixtures/repeat_orders.csv"
+
+    val result = for
+      normal <- CsvLoader.loadOrders(path)
+      streaming <- StreamingLoader.readOrders(
+        path,
+        StreamingAnalysis.initial
+      )(StreamingAnalysis.update)
+    yield (normal, streaming)
+
+    result match
+      case Right((normal, streaming)) =>
+        /** Both versions process the same valid CSV records. */
+        val normalQ1 = new Q1().run(normal.orders)
+        val normalQ2 = new Q2().run(normal.orders)
+
+        val streamingQ1 = StreamingAnalysis.q1(streaming)
+        val streamingQ2 = StreamingAnalysis.q2(streaming)
+
+        /** Q1 and Q2 should match between both versions. */
+        assertEquals(streamingQ1, normalQ1)
+        assertEquals(streamingQ2, normalQ2)
+
+      case Left(error) =>
+        fail(s"Comparison failed: $error")
+  }
+
 
 
 

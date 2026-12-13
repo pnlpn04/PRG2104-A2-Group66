@@ -291,3 +291,109 @@ class AnalysisSuite extends munit.FunSuite:
       case Left(error) =>
         fail(s"Failed to load CSV: $error")
   }
+
+  test("Q2 calculates mean cost from CSV records") {
+    val result = CsvLoader.loadOrders(
+      "src/test/resources/fixtures/repeat_orders.csv"
+    )
+
+    result match
+      case Right(data) =>
+        val answer = new Q2().run(data.orders)
+
+        /** Chinese = (20 + 10) / 2 = 15.
+         * Italian = 15 / 1 = 15.
+         * Chinese comes before Italian alphabetically. */
+        val expected = AnalysisResult(List(
+          List(
+            ResultCell.Text("Chinese"),
+            ResultCell.Decimal(15.0)
+          ),
+          List(
+            ResultCell.Text("Italian"),
+            ResultCell.Decimal(15.0)
+          )
+        ))
+
+        assertEquals(answer, expected)
+
+      case Left(error) =>
+        fail(s"Failed to load CSV: $error")
+  }
+
+  test("Q4 calculates repeat rate from CSV records") {
+    val result = CsvLoader.loadOrders(
+      "src/test/resources/fixtures/repeat_orders.csv"
+    )
+
+    result match
+      case Right(data) =>
+        val answer = new Q4().run(data.orders)
+
+        /** There are 2 distinct customers.
+         C1 ordered on Weekday and Weekend.
+         C2 ordered only on Weekday.
+         Repeat rate = (1 / 2) * 100 = 50%. */
+        val expected = AnalysisResult(List(
+          List(
+            ResultCell.Text("repeat_rate"),
+            ResultCell.Decimal(50.0)
+          )
+        ))
+
+        assertEquals(answer, expected)
+
+      case Left(error) =>
+        fail(s"Failed to load CSV: $error")
+  }
+
+  test("CSV loader preserves quoted restaurant names") {
+    val result = CsvLoader.loadOrders(
+      "src/test/resources/fixtures/messy.csv"
+    )
+
+    result match
+      case Right(data) =>
+        val names = data.orders.map(_.restaurantName)
+
+        /** Commas inside quotes belong to the restaurant name. */
+        assert(names.contains("Pizza, Pasta and More"))
+
+        /** Doubled quotes represent one quotation mark. */
+        assert(names.contains("Pizza \"Deluxe\""))
+
+        /** Quoted line breaks are part of the restaurant name. */
+        assert(names.exists { name =>
+          name.replace("\r\n", "\n") == "Pizza\nHouse"
+        })
+
+      case Left(error) =>
+        fail(s"Failed to load CSV: $error")
+  }
+
+  test("CSV loader rejects an exact duplicate record") {
+    val result = CsvLoader.loadOrders(
+      "src/test/resources/fixtures/messy.csv"
+    )
+
+    result match
+      case Right(data) =>
+        /** Customer 101 has an identical record twice.
+         Only the first record should be accepted. */
+        val count = data.orders.count { order =>
+          order.customerId == "101"
+        }
+
+        assertEquals(count, 1)
+
+        /** Check that the duplicate error was recorded. */
+        assert(data.errors.exists {
+          case a2.model.DuplicateRecord(_) => true
+          case _ => false
+        })
+
+      case Left(error) =>
+        fail(s"Failed to load CSV: $error")
+  }
+
+
