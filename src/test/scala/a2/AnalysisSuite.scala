@@ -223,7 +223,71 @@ class AnalysisSuite extends munit.FunSuite:
         fail(s"Failed to load CSV: $error")
   }
 
+  test("Q1 selects four restaurants and handles rounded ties") {
+    val result = CsvLoader.loadOrders(
+      "src/test/resources/fixtures/ranking.csv"
+    )
 
+    result match
+      case Right(data) =>
+        val answer = new Q1().run(data.orders)
 
+        /** There are 5 restaurants, but N = 4. */
+        assertEquals(answer.rows.size, 4)
 
+        /** Restaurant A = 50.001 and Restaurant B = 50.003.
+         * Both round to 50.00, so A comes before B alphabetically.
+         * Restaurant C = 40, D = 30 and E = 20.
+         * Only the top 4 restaurants are selected. */
+        val expectedNames = List(
+          "Restaurant A",
+          "Restaurant B",
+          "Restaurant C",
+          "Restaurant D"
+        )
 
+        val expected = expectedNames.zipWithIndex.map {
+          case (name, index) =>
+            List(
+              ResultCell.WholeNumber(index + 1),
+              ResultCell.Text(name)
+            )
+        }
+
+        assertEquals(answer.rows.map(_.take(2)), expected)
+
+      case Left(error) =>
+        fail(s"Failed to load CSV: $error")
+  }
+
+  test("Q3 selects the correct number of restaurants") {
+    val result = CsvLoader.loadOrders(
+      "src/test/resources/fixtures/ranking.csv"
+    )
+
+    result match
+      case Right(data) =>
+        val answer = new Q3().run(data.orders)
+
+        /** There are 5 restaurants.
+         * Top 30% = ceil(5 * 0.30) = 2.
+         * A and B tie at 50.00, so A comes first alphabetically.
+         * Overall mean delivery time = (15 + 10 + 20 + 60 + 70) / 5 = 35.
+         * Restaurant A: 10 < 35, so keep A.
+         * Restaurant B: 15 < 35, so keep B.
+         * Restaurant C is outside the top 2.
+         * Expected results are Restaurant A and Restaurant B. */
+        val expectedNames = List(
+          "Restaurant A",
+          "Restaurant B"
+        )
+
+        val expected = expectedNames.map { name =>
+          List(ResultCell.Text(name))
+        }
+
+        assertEquals(answer.rows.map(_.take(1)), expected)
+
+      case Left(error) =>
+        fail(s"Failed to load CSV: $error")
+  }
