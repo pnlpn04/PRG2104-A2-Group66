@@ -19,10 +19,17 @@ class AnalysisSuite extends munit.FunSuite:
     /** Restaurant A = 20 + 10 = 30, Restaurant B = 15 */
     /** Result sorted in descending order */
     val expected = AnalysisResult(List(
-      List(ResultCell.Text("Restaurant A"), ResultCell.Decimal(30.0)),
-      List(ResultCell.Text("Restaurant B"), ResultCell.Decimal(15.0))
+      List(
+        ResultCell.WholeNumber(1),
+        ResultCell.Text("Restaurant A"),
+        ResultCell.Decimal(30.0)
+      ),
+      List(
+        ResultCell.WholeNumber(2),
+        ResultCell.Text("Restaurant B"),
+        ResultCell.Decimal(15.0)
       )
-    )
+    ))
 
     assertEquals(result, expected)
   }
@@ -38,8 +45,16 @@ class AnalysisSuite extends munit.FunSuite:
     /** Restaurant A = 20, Restaurant B = 20 */
     /** Both totals are equal so Restaurant A comes first alphabetically */
     val expected = AnalysisResult(List(
-      List(ResultCell.Text("Restaurant A"), ResultCell.Decimal(20.0)),
-      List(ResultCell.Text("Restaurant B"), ResultCell.Decimal(20.0))
+      List(
+        ResultCell.WholeNumber(1),
+        ResultCell.Text("Restaurant A"),
+        ResultCell.Decimal(20.0)
+      ),
+      List(
+        ResultCell.WholeNumber(2),
+        ResultCell.Text("Restaurant B"),
+        ResultCell.Decimal(20.0)
+      )
     ))
 
     assertEquals(result, expected)
