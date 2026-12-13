@@ -12,18 +12,24 @@ class Q3 extends Analysis[AnalysisResult]:
 
     val grouped = rows.groupBy(_.restaurantName)
 
-    /** Calculate the mean order cost and mean delivery time for each restaurant */
-    val averages = grouped.toList.flatMap {
+    /** Calculate both averages in one traversal of each restaurant group */
+    val averages = grouped.toList.map {
       case (restaurant, orders) =>
-        val avgCost = CollectionHelpers.mean(orders)(_.costOfTheOrder)
-        val avgDelivery = CollectionHelpers.mean(orders)(_.deliveryTime)
 
-        /** Combine the two averages when both values exist */
-        avgCost.flatMap { cost =>
-          avgDelivery.map { delivery =>
-            (restaurant, cost, delivery)
+        val (totalCost, totalDelivery, count) =
+          orders.foldLeft((0.0, 0.0, 0)) {
+            case ((cost, delivery, count), order) =>
+              (
+                cost + order.costOfTheOrder,
+                delivery + order.deliveryTime,
+                count + 1
+              )
           }
-        }
+
+        val avgCost = totalCost / count
+        val avgDelivery = totalDelivery / count
+
+        (restaurant, avgCost, avgDelivery)
     }
 
     /** Calculate the overall mean of restaurant delivery averages */
