@@ -1,37 +1,35 @@
 package a2.io
 
-import a2.model.Order
+import a2.model.*
 import scala.io.Source
-import scala.util.Using
+import scala.util.{Using, Try}
 
 /** Reads CSV orders one record at a time */
 object StreamingLoader:
 
   /** Processes orders without loading the entire file */
-  def readOrders[A](
-                     path: String,
-                     initial: A
-                   )(process: (A, Order) => A): Either[String, A] =
+  def readOrders[A](path: String, initial: A)(process: (A, Order) => A): Either[ParseError, A] =
 
     /** Open the file and close it after processing */
-    val fileResult = Using(Source.fromFile(path, "UTF-8")) { source =>
+    val fileResult: Try[Either[ParseError, A]] =
+      Using(Source.fromFile(path, "UTF-8")) { source =>
 
       val chars = source.iterator.buffered
 
       if !chars.hasNext then
-        Left("Missing CSV header")
+        Left(MalformedCsvRecord("Missing CSV header"))
       else
         /** Read and validate the CSV header */
         val headerRecord = CsvLoader.readNextRecord(chars)
 
         CsvLoader.splitCsvRecord(headerRecord) match
           case None =>
-            Left("Invalid CSV header")
+            Left(MalformedCsvRecord(headerRecord))
 
           case Some(header) =>
             CsvLoader.buildColumnMap(header) match
               case Left(error) =>
-                Left(error.toString)
+                Left(error)
 
               case Right(columnMap) =>
                 /** Read each CSV record only once */
@@ -60,5 +58,5 @@ object StreamingLoader:
     }
 
     fileResult.toEither
-      .left.map(error => error.toString)
+      .left.map(error => FileReadError(path, error.toString))
       .flatMap(result => result)
