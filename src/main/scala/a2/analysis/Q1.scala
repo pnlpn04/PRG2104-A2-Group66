@@ -26,10 +26,11 @@ class Q1 extends Analysis[AnalysisResult]:
         CollectionHelpers.rankingKey(total, restaurant)
     }
 
-    /** Convert the restaurant name and total costs into result cells */
-    val results = topFour.map {
-      case (restaurant, total) =>
-        List (
+    /** Add the rank and convert the results into cells */
+    val results = topFour.zipWithIndex.map {
+      case ((restaurant, total), index) =>
+        List(
+          ResultCell.WholeNumber(index + 1),
           ResultCell.Text(restaurant),
           ResultCell.Decimal(total)
         )
