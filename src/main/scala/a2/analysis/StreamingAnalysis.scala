@@ -1,6 +1,5 @@
 package a2.analysis
-
-import a2.model.Order
+import a2.model.{Order, AnalysisResult, ResultCell}
 
 /** Calculate Q1 and Q2 using immutable collections */
 object StreamingAnalysis:
@@ -40,19 +39,43 @@ object StreamingAnalysis:
     /** Return a new state without changing the original */
     State(newRestaurantTotals, newCuisineTotals)
 
-  /** Find the top 4 restaurants for Q1 */
-  def q1(state: State): List[(String, Double)] =
-    state.restaurantTotals.toList
+  /** Finds the top 4 restaurants by total order cost. */
+  def q1(state: State): AnalysisResult =
+    val topFour = state.restaurantTotals.toList
       .sortBy { case (restaurant, total) =>
-        CollectionHelpers.rankingKey(total, restaurant) }
+        CollectionHelpers.rankingKey(total, restaurant)
+      }
       .take(4)
-      
-  /** Calculate the average cost per cuisine for Q2 */
-  def q2(state: State): List[(String, Double)] =
-    state.cuisineTotals.toList
-      .map { case (cuisine, (total, count)) => (cuisine, total / count)
+
+    val results = topFour.zipWithIndex.map {
+      case ((restaurant, total), index) =>
+        List(
+          ResultCell.WholeNumber(index + 1),
+          ResultCell.Text(restaurant),
+          ResultCell.Decimal(total)
+        )
+    }
+
+    AnalysisResult(results)
+
+  /** Calculates the average order cost for each cuisine. */
+  def q2(state: State): AnalysisResult =
+    val averages = state.cuisineTotals.toList
+      .map { case (cuisine, (total, count)) =>
+        (cuisine, total / count)
       }
       .sortBy(_._1)
+
+    val results = averages.map {
+      case (cuisine, average) =>
+        List(
+          ResultCell.Text(cuisine),
+          ResultCell.Decimal(average)
+        )
+    }
+
+    AnalysisResult(results)
+
       
 
 

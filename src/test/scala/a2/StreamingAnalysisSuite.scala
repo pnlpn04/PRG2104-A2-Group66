@@ -1,7 +1,7 @@
 package a2
 
 import a2.analysis.StreamingAnalysis
-import a2.model.Order
+import a2.model.{Order, AnalysisResult, ResultCell}
 import a2.io.StreamingLoader
 import java.nio.file.Files
 import java.nio.charset.StandardCharsets
@@ -22,9 +22,19 @@ class StreamingAnalysisSuite extends munit.FunSuite:
       StreamingAnalysis.update
     )
 
-    val expected = List (
-      ("Restaurant A", 30.0), ("Restaurant B", 15.0)
-    )
+    /** Restaurant A = 20 + 10 = 30, Restaurant B = 15. */
+    val expected = AnalysisResult(List(
+      List(
+        ResultCell.WholeNumber(1),
+        ResultCell.Text("Restaurant A"),
+        ResultCell.Decimal(30.0)
+      ),
+      List(
+        ResultCell.WholeNumber(2),
+        ResultCell.Text("Restaurant B"),
+        ResultCell.Decimal(15.0)
+      )
+    ))
 
     assertEquals(StreamingAnalysis.q1(result), expected)
   }
@@ -42,10 +52,11 @@ class StreamingAnalysisSuite extends munit.FunSuite:
       StreamingAnalysis.update
     )
 
-    val expected = List (
-      ("Chinese", 15.0),
-      ("Italian", 15.0)
-    )
+    /** Chinese = (20 + 10) / 2 = 15, Italian = 15 / 1 = 15. */
+    val expected = AnalysisResult(List(
+      List(ResultCell.Text("Chinese"), ResultCell.Decimal(15.0)),
+      List(ResultCell.Text("Italian"), ResultCell.Decimal(15.0))
+    ))
 
     assertEquals(StreamingAnalysis.q2(result), expected)
     }
@@ -70,21 +81,38 @@ class StreamingAnalysisSuite extends munit.FunSuite:
         path.toString,
         StreamingAnalysis.initial) (StreamingAnalysis.update)
 
+
       result match
         case Right(state) =>
-
+          /** Restaurant A = 20 + 10 = 30, Restaurant B = 15. */
           assertEquals(
             StreamingAnalysis.q1(state),
-            List(("Restaurant A", 30.0), ("Restaurant B", 15.0))
+            AnalysisResult(List(
+              List(
+                ResultCell.WholeNumber(1),
+                ResultCell.Text("Restaurant A"),
+                ResultCell.Decimal(30.0)
+              ),
+              List(
+                ResultCell.WholeNumber(2),
+                ResultCell.Text("Restaurant B"),
+                ResultCell.Decimal(15.0)
+              )
+            ))
           )
 
+          /** Chinese = (20 + 10) / 2 = 15, Italian = 15 / 1 = 15. */
           assertEquals(
             StreamingAnalysis.q2(state),
-            List(("Chinese", 15.0), ("Italian", 15.0))
+            AnalysisResult(List(
+              List(ResultCell.Text("Chinese"), ResultCell.Decimal(15.0)),
+              List(ResultCell.Text("Italian"), ResultCell.Decimal(15.0))
+            ))
           )
 
         case Left(error) =>
           fail(s"Streaming failed: $error")
+
 
     } finally {
       Files.deleteIfExists(path)
