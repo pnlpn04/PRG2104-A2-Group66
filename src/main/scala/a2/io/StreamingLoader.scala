@@ -44,18 +44,23 @@ object StreamingLoader:
                   Left(error)
 
                 case Right(columnMap) =>
-                  /** Processes records in one pass. */
-                  val result = records.foldLeft(initial) {
-                    (state, record) =>
-                      CsvLoader.parseOrder(record, columnMap, header.size) match
-                        case Right(order) =>
-                          process(state, order)
+                  /** Processes records in one pass with duplicate detection. */
+                  val (_, result) =
+                    records.foldLeft((Set.empty[String], initial)) {
+                      case ((seen, state), record) =>
+                        if seen.contains(record) then
+                          (seen, state)
+                        else
+                          CsvLoader.parseOrder(record, columnMap, header.size) match
+                            case Right(order) =>
+                              (seen + record, process(state, order))
 
-                        case Left(_) =>
-                          state
-                  }
+                            case Left(_) =>
+                              (seen, state)
+                    }
 
                   Right(result)
+
       }
 
     fileResult.toEither
