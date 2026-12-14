@@ -206,6 +206,41 @@ class StreamingAnalysisSuite extends munit.FunSuite:
         fail(s"Streaming failed: $error")
   }
 
+  test("Streaming and normal loaders produce the same data quality counts") {
+    val path = "src/test/resources/fixtures/messy.csv"
+
+    val result = for
+      normal <- CsvLoader.loadOrders(path)
+      streaming <- StreamingLoader.readOrdersWithQuality(
+        path,
+        StreamingAnalysis.initial
+      )(StreamingAnalysis.update)
+    yield (normal, streaming)
+
+    result match
+      case Right((normal, streaming)) =>
+
+        /** Both loaders should follow the same CSV validation rules. */
+        assertEquals(streaming.read, normal.read)
+        assertEquals(streaming.accepted, normal.accepted)
+        assertEquals(streaming.rejected, normal.rejected)
+
+        /** Both loaders should produce equivalent analysis results. */
+        assertEquals(
+          StreamingAnalysis.q1(streaming.state),
+          new Q1().run(normal.orders)
+        )
+
+        assertEquals(
+          StreamingAnalysis.q2(streaming.state),
+          new Q2().run(normal.orders)
+        )
+
+      case Left(error) =>
+        fail(s"Comparison failed: $error")
+  }
+
+
 
 
 

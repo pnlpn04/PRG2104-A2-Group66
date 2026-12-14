@@ -1,4 +1,3 @@
-
 package a2.io
 
 import a2.model.*
@@ -8,14 +7,19 @@ import scala.util.{Using, Try}
 /** Reads CSV orders one record at a time. */
 object StreamingLoader:
 
-  /** Processes orders without loading the entire file. */
-  def readOrders[A](
-                     path: String,
-                     initial: A
-                   )(process: (A, Order) => A): Either[ParseError, A] =
+  /** Processes orders and returns the final state. */
+  def readOrders[A](path: String, initial: A)(process: (A, Order) => A): Either[ParseError, A] =
+
+    readOrdersWithQuality(path, initial)(process).map(_.state)
+
+  /** Processes orders and returns the state with data quality counts. */
+  def readOrdersWithQuality[A](
+                                path: String,
+                                initial: A
+                              )(process: (A, Order) => A): Either[ParseError, StreamingResult[A]] =
 
     /** Opens the file and closes it after processing. */
-    val fileResult: Try[Either[ParseError, A]] =
+    val fileResult: Try[Either[ParseError, StreamingResult[A]]] =
       Using(Source.fromFile(path, "UTF-8")) { source =>
 
         val chars = source.iterator.buffered
@@ -44,23 +48,24 @@ object StreamingLoader:
                   Left(error)
 
                 case Right(columnMap) =>
+
                   /** Processes records in one pass with duplicate detection. */
-                  val (_, result) =
-                    records.foldLeft((Set.empty[String], initial)) {
-                      case ((seen, state), record) =>
+                  val (seen, result, rejected) =
+                    records.foldLeft((Set.empty[String], initial, 0)) {
+                      case ((seen, state, rejected), record) =>
+
                         if seen.contains(record) then
-                          (seen, state)
+                          (seen, state, rejected + 1)
                         else
                           CsvLoader.parseOrder(record, columnMap, header.size) match
                             case Right(order) =>
-                              (seen + record, process(state, order))
+                              (seen + record, process(state, order), rejected)
 
                             case Left(_) =>
-                              (seen, state)
+                              (seen, state, rejected + 1)
                     }
 
-                  Right(result)
-
+                  Right(StreamingResult(result, seen.size, rejected))
       }
 
     fileResult.toEither
