@@ -148,6 +148,65 @@ class StreamingAnalysisSuite extends munit.FunSuite:
         fail(s"Comparison failed: $error")
   }
 
+  test("Streaming and normal versions handle messy CSV records consistently") {
+    val path = "src/test/resources/fixtures/messy.csv"
+
+    val result = for
+      normal <- CsvLoader.loadOrders(path)
+      streaming <- StreamingLoader.readOrders(
+        path,
+        (StreamingAnalysis.initial, 0)
+      ) { (acc, order) =>
+        (
+          StreamingAnalysis.update(acc._1, order),
+          acc._2 + 1
+        )
+      }
+    yield (normal, streaming)
+
+    result match
+      case Right((normal, (state, accepted))) =>
+
+        /** Compare the number of accepted records with the normal loader. */
+        assertEquals(accepted, normal.accepted)
+
+        /** Both versions should calculate the same Q1 and Q2 results. */
+        assertEquals(
+          StreamingAnalysis.q1(state),
+          new Q1().run(normal.orders)
+        )
+
+        assertEquals(
+          StreamingAnalysis.q2(state),
+          new Q2().run(normal.orders)
+        )
+
+      case Left(error) =>
+        fail(s"Comparison failed: $error")
+  }
+
+  test("Streaming loader detects duplicates using exact CSV record text") {
+    val path = "src/test/resources/fixtures/duplicates.csv"
+
+    val result = for
+      normal <- CsvLoader.loadOrders(path)
+      streaming <- StreamingLoader.readOrders(path, 0) {
+        (count, _) => count + 1
+      }
+    yield (normal, streaming)
+
+    result match
+      case Right((normal, accepted)) =>
+
+        /** Records with different order IDs or ratings are not
+         identical CSV records. Only exact duplicates are rejected. */
+        assertEquals(accepted, normal.accepted)
+
+      case Left(error) =>
+        fail(s"Streaming failed: $error")
+  }
+
+
 
 
 
