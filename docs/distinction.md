@@ -5,8 +5,8 @@ We use foldLeft with an immutable accumulator to process the records in a single
 In StreamingAnalysis.scala, State contains two Maps where restaurantTotals stores the total order cost for each restaurant(Q1) and cuisineTotals stores the total cost and number of orders for each cuisine(Q2).
 Furthermore, we use .updated() to update the Maps without modifying the original Maps and Using to ensure that the CSV file is automatically closed after processing.
 
-Next, we created D3Benchmark.scala to compare both implementations. 
-After five executions, the normal and streaming versions took an average of 68.409 ms and 41.629 ms respectively. 
+Next, we created D3Benchmark.scala to compare both implementations.
+After manually executing the benchmark five times, the normal and streaming versions took an average of 68.409 ms and 41.629 ms respectively.
 Both versions also ran successfully with a maximum heap size of 64 MiB and produced the same Q1 and Q2 results. 
 However, runtime may vary between executions.
 All seven D3 automated tests passed.
