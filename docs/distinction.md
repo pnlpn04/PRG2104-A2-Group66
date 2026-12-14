@@ -1,9 +1,17 @@
-For the distinction challenge, we chose D3 (Single-Pass Streaming) to calculate Q1 and Q2 using a more efficient way of data processing. Firstly, we use an Iterator inside StreamingLoader.scala to read CSV records one at a time instead of loading the entire dataset into a List. We also use foldLeft in StreamingLoader.scala with an immutable accumulator called State, which is defined in StreamingAnalysis.scala.
+For the distinction challenge, we chose D3, which is the Single-Pass Streaming to calculate Q1 and Q2 using a more efficient way of data processing.
+Firstly, we use an Iterator inside StreamingLoader.scala to read CSV records one at a time instead of loading the entire dataset into a List.
+We use foldLeft with an immutable accumulator to process the records in a single pass.
 
-State contains two Maps where restaurantTotals stores the total order cost for each restaurant (Q1) and cuisineTotals stores the total cost and number of orders for each cuisine (Q2). Furthermore, we use .updated() to create a new Map without modifying the original Map and Using to ensure that the CSV file is automatically closed after processing. StreamingMain.scala connects the loader and analysis to produce the final results.
+In StreamingAnalysis.scala, State contains two Maps where restaurantTotals stores the total order cost for each restaurant(Q1) and cuisineTotals stores the total cost and number of orders for each cuisine(Q2).
+Furthermore, we use .updated() to update the Maps without modifying the original Maps and Using to ensure that the CSV file is automatically closed after processing.
 
-Next, we created D3Benchmark.scala to compare both implementations. The normal and streaming versions took 107.571 ms and 44.494 ms respectively in comparison mode. Both versions also ran successfully with a maximum heap size of 64 MiB, taking 178.302 ms and 176.576 ms respectively. Both produced the same results for Q1 and Q2, and all four D3 automated tests passed. However, the streaming version is not always faster.
+Next, we created D3Benchmark.scala to compare both implementations. 
+After five executions, the normal and streaming versions took an average of 68.409 ms and 41.629 ms respectively. 
+Both versions also ran successfully with a maximum heap size of 64 MiB and produced the same Q1 and Q2 results. 
+However, runtime may vary between executions.
+All seven D3 automated tests passed.
 
-One trade-off is that our streaming implementation reduces memory usage by storing aggregated information instead of individual orders, but it does not detect duplicate records like the original loader, which may affect the accuracy.
+One trade-off is that we use an immutable Set[String] to store previously accepted CSV records for exact duplicate detection. 
+Although this requires additional memory as the number of unique records increases, it ensures both versions follow the same data quality rules while avoiding storing all Order objects in a List.
 
-Finally, the streaming implementation can be executed using `sbt "runMain a2.StreamingMain"`.
+Finally, the streaming implementation can be executed using sbt "runMain a2.StreamingMain".
