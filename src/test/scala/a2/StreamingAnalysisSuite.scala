@@ -140,10 +140,10 @@ class StreamingAnalysisSuite extends munit.FunSuite:
         val streamingQ1 = StreamingAnalysis.q1(streaming)
         val streamingQ2 = StreamingAnalysis.q2(streaming)
 
-        /** Restaurant A, Cafe = 20 + 10 = ___
+        /** Restaurant A, Cafe = 20 + 10 = 30
          * Restaurant B = 15
-         * Chinese = (20 + 10) / 2 = ___
-         * Italian = 15 / 1 = ___
+         * Chinese = (20 + 10) / 2 = 15
+         * Italian = 15 / 1 = 15
          * Both versions should produce the same results. */
         assertEquals(streamingQ1, normalQ1)
         assertEquals(streamingQ2, normalQ2)
@@ -171,13 +171,19 @@ class StreamingAnalysisSuite extends munit.FunSuite:
     result match
       case Right((normal, (state, accepted))) =>
 
-        /** Total records = ___
+        /** Total records = 11
          * Rejected records include an invalid number, missing field,
          * duplicate record, wrong column count and NaN.
-         * Accepted records = ___ - ___ = ___ */
+         * Accepted records = 11 - 5 = 6 */
         assertEquals(accepted, normal.accepted)
 
-        /** Both versions should calculate the same Q1 and Q2 results. */
+        /** Q1: Shake Shack = 30 + 15 = 45
+         * Pizza, Pasta and More = 40
+         * Pizza "Deluxe" = 22
+         * Hangawi = 20
+         * Q2: American = (30 + 15) / 2 = 22.50
+         * Italian = (40 + 22 + 18) / 3 = 26.67 (rounded)
+         * Korean = 20 / 1 = 20 */
         assertEquals(
           StreamingAnalysis.q1(state),
           new Q1().run(normal.orders)
@@ -205,10 +211,10 @@ class StreamingAnalysisSuite extends munit.FunSuite:
     result match
       case Right((normal, accepted)) =>
 
-        /** Total records = ___
+        /** Total records = 4
          * Records with different order IDs or ratings are accepted.
          * Only the exact duplicate is rejected.
-         * Accepted records = ___ - ___ = ___ */
+         * Accepted records = 4 - 1 = 3 */
         assertEquals(accepted, normal.accepted)
 
       case Left(error) =>
@@ -229,15 +235,21 @@ class StreamingAnalysisSuite extends munit.FunSuite:
     result match
       case Right((normal, streaming)) =>
 
-        /** Total non-blank records = ___
-         * Rejected records = ___
-         * Accepted records = ___ - ___ = ___
+        /** Total non-blank records = 11
+         * Rejected records = 5
+         * Accepted records = 11 - 5 = 6
          * Both loaders should return the same counts. */
         assertEquals(streaming.read, normal.read)
         assertEquals(streaming.accepted, normal.accepted)
         assertEquals(streaming.rejected, normal.rejected)
 
-        /** Both loaders should produce equivalent analysis results. */
+        /** Q1: Shake Shack = 30 + 15 = 45
+         * Pizza, Pasta and More = 40
+         * Pizza "Deluxe" = 22
+         * Hangawi = 20
+         * Q2: American = (30 + 15) / 2 = 22.50
+         * Italian = (40 + 22 + 18) / 3 = 26.67 (rounded)
+         * Korean = 20 / 1 = 20 */
         assertEquals(
           StreamingAnalysis.q1(streaming.state),
           new Q1().run(normal.orders)
