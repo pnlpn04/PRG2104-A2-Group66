@@ -19,6 +19,7 @@ class Q4 extends Analysis[AnalysisResult]:
     /** Count customers who ordered in both Weekday and Weekend */
     val repeatCustomer = grouped.count {
       case (_, orders) =>
+        // ai-assisted: #3 (D)
         /** Get the order periods for each customer */
         val periods = orders.map(_.dayOfTheWeek).toSet
         periods.size > 1

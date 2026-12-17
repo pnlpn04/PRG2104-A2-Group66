@@ -13,6 +13,7 @@ class Q3 extends Analysis[AnalysisResult]:
 
     val grouped = rows.groupBy(_.restaurantName)
 
+    // ai-assisted: #5 (R)
     /** Calculate both averages in one traversal of each restaurant group */
     val averages = grouped.toList.map {
       case (restaurant, orders) =>

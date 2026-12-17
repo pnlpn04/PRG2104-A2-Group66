@@ -64,6 +64,7 @@ object CsvLoader:
     else Some((current :: fields).reverse)
 
 
+  // ai-assisted: #4 (D)
   /** Reads one complete CSV record from a character iterator. */
   def readNextRecord(chars: scala.collection.BufferedIterator[Char]): String =
     var record = List.empty[Char]

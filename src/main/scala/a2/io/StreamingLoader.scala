@@ -49,6 +49,7 @@ object StreamingLoader:
 
                 case Right(columnMap) =>
 
+                  // ai-assisted: #6 (R)
                   /** Processes records in one pass with duplicate detection. */
                   val (seen, result, rejected) =
                     records.foldLeft((Set.empty[String], initial, 0)) {
