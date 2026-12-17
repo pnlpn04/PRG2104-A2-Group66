@@ -140,7 +140,11 @@ class StreamingAnalysisSuite extends munit.FunSuite:
         val streamingQ1 = StreamingAnalysis.q1(streaming)
         val streamingQ2 = StreamingAnalysis.q2(streaming)
 
-        /** Q1 and Q2 should match between both versions. */
+        /** Restaurant A, Cafe = 20 + 10 = ___
+         * Restaurant B = 15
+         * Chinese = (20 + 10) / 2 = ___
+         * Italian = 15 / 1 = ___
+         * Both versions should produce the same results. */
         assertEquals(streamingQ1, normalQ1)
         assertEquals(streamingQ2, normalQ2)
 
@@ -167,7 +171,10 @@ class StreamingAnalysisSuite extends munit.FunSuite:
     result match
       case Right((normal, (state, accepted))) =>
 
-        /** Compare the number of accepted records with the normal loader. */
+        /** Total records = ___
+         * Rejected records include an invalid number, missing field,
+         * duplicate record, wrong column count and NaN.
+         * Accepted records = ___ - ___ = ___ */
         assertEquals(accepted, normal.accepted)
 
         /** Both versions should calculate the same Q1 and Q2 results. */
@@ -198,8 +205,10 @@ class StreamingAnalysisSuite extends munit.FunSuite:
     result match
       case Right((normal, accepted)) =>
 
-        /** Records with different order IDs or ratings are not
-         identical CSV records. Only exact duplicates are rejected. */
+        /** Total records = ___
+         * Records with different order IDs or ratings are accepted.
+         * Only the exact duplicate is rejected.
+         * Accepted records = ___ - ___ = ___ */
         assertEquals(accepted, normal.accepted)
 
       case Left(error) =>
@@ -220,7 +229,10 @@ class StreamingAnalysisSuite extends munit.FunSuite:
     result match
       case Right((normal, streaming)) =>
 
-        /** Both loaders should follow the same CSV validation rules. */
+        /** Total non-blank records = ___
+         * Rejected records = ___
+         * Accepted records = ___ - ___ = ___
+         * Both loaders should return the same counts. */
         assertEquals(streaming.read, normal.read)
         assertEquals(streaming.accepted, normal.accepted)
         assertEquals(streaming.rejected, normal.rejected)
